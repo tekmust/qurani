@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qurani</title>
+  <script>
+    // GitHub Pages SPA fallback for clean routes:
+    //   /page/3, /al-baqarah/255, /2/255
+    // Redirects to index.html while preserving the route, then js/app.js restores it.
+    (function () {
+      var l = window.location;
+      var parts = l.pathname.split('/').filter(Boolean);
+
+      function isPageRoute(seg) { return /^page$/i.test(seg); }
+      function isNum(seg) { return /^\d+$/.test(seg || ''); }
+      function isSurahAyahRoute(a, b) { return !!a && isNum(b); } // numeric or slug surah + ayah number
+      function isSurahOnlyRoute(a) { return !!a && !isPageRoute(a); }
+
+      var baseParts = [];
+      var routeParts = parts.slice();
+
+      // Heuristic:
+      // - if route starts at root (e.g. /page/3 or /al-baqarah/255), keep base empty
+      // - if hosted under /<repo>/..., keep first segment as base
+      if (parts.length > 0) {
+        var p0 = parts[0], p1 = parts[1], p2 = parts[2];
+        var startsAtRoot =
+          isPageRoute(p0) ||
+          (parts.length === 2 && isSurahAyahRoute(p0, p1)) ||
+          (parts.length === 1 && isSurahOnlyRoute(p0));
+        if (!startsAtRoot) {
+          // Assume first segment is repo/base folder (GitHub project pages).
+          baseParts = [parts[0]];
+          routeParts = parts.slice(1);
+        }
+      }
+
+      var base = '/' + baseParts.concat(['']).join('/').replace(/\/\/+$/, '/');
+      if (base === '//') base = '/';
+      var route = '/' + routeParts.join('/');
+      if (route === '/') route = '';
+
+      var redirect = l.protocol + '//' + l.host + base +
+        '?p=' + encodeURIComponent(route) +
+        (l.search ? '&q=' + encodeURIComponent(l.search.slice(1)) : '') +
+        l.hash;
+      l.replace(redirect);
+    })();
+  </script>
+</head>
+<body></body>
+</html>

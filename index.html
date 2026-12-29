@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Quran Companion helps students read, memorize, and revise the Holy Quran with Mushaf and ayah-by-ayah views, audio repetition, word-by-word study, and progress tracking." />
+  <meta name="theme-color" content="#2ca4ab" />
+  <title>Qurani</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&family=Scheherazade+New:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css">
+
+</head>
+<body class="min-h-screen flex flex-col">
+  <noscript><div style="padding:12px;background:#fee2e2;color:#991b1b;text-align:center;font-size:14px;">This Quran web app requires JavaScript to load Quran text and audio.</div></noscript>
+  <a href="#readingContainer" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-3 focus:py-2 focus:rounded-lg focus:accent-bg focus:text-white">Skip to Quran content</a>
+
+  <!-- Top Navigation Bar (Quran.com style) -->
+  <header id="mainHeader" class="sticky top-0 z-40 surface-card border-b backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <!-- Left: Sidebar Toggle & Brand -->
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="toggleSidebarBtn" type="button" aria-label="Toggle navigation drawer"
+          class="p-2 rounded-lg hover:opacity-80 muted-bg flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-lg accent-bg flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div class="hidden sm:block truncate">
+            <span class="font-bold text-base tracking-tight">Quran</span>
+            <span class="text-xs text-mut ml-1 font-medium">Read · Memorize · Revise</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Goal Mode Pills -->
+      <div class="hidden md:flex items-center muted-bg p-1 rounded-xl border border-transparent" role="tablist" aria-label="Study Mode">
+        <button type="button" data-goal="read" class="goal-btn px-3 py-1 rounded-lg text-xs font-semibold transition">Read</button>
+        <button type="button" data-goal="memorize" class="goal-btn px-3 py-1 rounded-lg text-xs font-semibold transition">Memorize</button>
+        <button type="button" data-goal="revise" class="goal-btn px-3 py-1 rounded-lg text-xs font-semibold transition">Revise</button>
+      </div>
+
+      <!-- Right: View Toggle & Settings -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="viewModeToggleBtn" type="button" title="Toggle Mushaf / Ayah by Ayah" aria-label="Toggle Mushaf / Ayah by Ayah"
+          class="flex items-center gap-1 muted-bg p-1 rounded-xl border transition" style="border-color: var(--border-color);">
+          <span id="viewIconMushaf" class="px-2 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition" title="Mushaf View">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span class="hidden sm:inline">Mushaf</span>
+          </span>
+          <span id="viewIconAyah" class="px-2 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition" title="Ayah by Ayah View">
+            <span class="arabic-text text-sm leading-none font-bold">۝</span>
+            <span class="hidden sm:inline">Ayah by Ayah</span>
+          </span>
+        </button>
+        <button id="wbwToggleBtn" type="button" title="Word-by-Word Translation & Morphology"
+          class="px-2.5 py-1.5 rounded-lg muted-bg hover:opacity-80 text-xs font-semibold transition hidden sm:inline-flex items-center gap-1">
+          <span>WBW</span>
+        </button>
+
+        <button id="toggleFocusModeBtn" type="button" aria-label="Hide Menus & Player" title="Hide Menus & Player (Focus Mode)"
+          class="p-2 rounded-lg muted-bg hover:opacity-80 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-sec" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+          </svg>
+        </button>
+
+        <button id="openSettingsBtn" type="button" aria-label="Audio & Reader Settings" title="Audio & Reader Settings"
+          class="p-2 rounded-lg muted-bg hover:opacity-80 flex items-center gap-1.5 text-xs font-semibold">
+          <svg class="w-4 h-4 accent-text" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="hidden sm:inline">Settings</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Goal Switcher Row -->
+    <div class="md:hidden border-t px-3 py-1.5 flex items-center justify-between gap-2" style="border-color: var(--border-color);">
+      <div class="flex items-center muted-bg p-0.5 rounded-lg w-full justify-around">
+        <button type="button" data-goal="read" class="goal-btn flex-1 py-1 rounded-md text-xs font-semibold transition">Read</button>
+        <button type="button" data-goal="memorize" class="goal-btn flex-1 py-1 rounded-md text-xs font-semibold transition">Memorize</button>
+        <button type="button" data-goal="revise" class="goal-btn flex-1 py-1 rounded-md text-xs font-semibold transition">Revise</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex max-w-7xl w-full mx-auto relative">
+
+    <!-- Navigation Sidebar (Quran.com style: Surah+Verse | Juz | Page) -->
+    <aside id="sidebarDrawer"
+      class="fixed md:sticky top-0 md:top-14 left-0 z-50 md:z-30 w-80 max-w-[88vw] h-screen md:h-[calc(100vh-3.5rem)] surface-card border-r flex flex-col transition-transform duration-200 -translate-x-full md:translate-x-0 shrink-0">
+      <!-- Top Segmented Tabs + Close -->
+      <div class="px-3 pt-3 pb-2 flex items-center justify-between gap-2">
+        <div class="flex items-center w-full muted-bg p-1 rounded-full border" style="border-color: var(--border-color);">
+          <button type="button" data-navtab="surah" class="nav-tab flex-1 py-1.5 text-xs font-semibold rounded-full transition">Surah</button>
+          <span class="w-px h-3.5 opacity-30" style="background-color: var(--text-muted);"></span>
+          <button type="button" data-navtab="juz" class="nav-tab flex-1 py-1.5 text-xs font-semibold rounded-full transition">Juz</button>
+          <span class="w-px h-3.5 opacity-30" style="background-color: var(--text-muted);"></span>
+          <button type="button" data-navtab="page" class="nav-tab flex-1 py-1.5 text-xs font-semibold rounded-full transition">Page</button>
+        </div>
+        <button id="closeSidebarBtn" type="button" aria-label="Close navigation" class="md:hidden p-1.5 rounded-full muted-bg shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Ctrl+K Tip -->
+      <div class="px-4 py-1.5 flex items-center justify-between text-[11px] text-mut">
+        <span class="italic">Tip: try navigating with</span>
+        <kbd class="px-2 py-0.5 rounded-md muted-bg border text-[10px] font-semibold" style="border-color: var(--border-color);">ctrl K</kbd>
+      </div>
+
+      <!-- Manual Search Bar(s) per Tab -->
+      <div id="sidebarSearchWrap" class="px-3 pb-2.5 pt-1 border-b" style="border-color: var(--border-color);">
+        <div id="surahVerseSearchGroup" class="grid grid-cols-12 gap-1.5">
+          <input id="sidebarSearch" type="text" placeholder="Search Surah"
+            class="col-span-7 px-3 py-1.5 text-xs rounded-full muted-bg border focus:outline-none"
+            style="border-color: var(--border-color); color: var(--text-primary);" />
+          <input id="verseSearch" type="number" inputmode="numeric" pattern="[0-9]*" min="1" placeholder="Verse #"
+            class="col-span-5 px-3 py-1.5 text-xs rounded-full muted-bg border focus:outline-none"
+            style="border-color: var(--border-color); color: var(--text-primary);" />
+        </div>
+        <input id="juzPageSearch" type="number" inputmode="numeric" pattern="[0-9]*" min="1" placeholder="Search Juz..."
+          class="hidden w-full px-3 py-1.5 text-xs rounded-full muted-bg border focus:outline-none"
+          style="border-color: var(--border-color); color: var(--text-primary);" />
+      </div>
+
+      <!-- List Container -->
+      <div id="sidebarList" class="flex-1 overflow-hidden flex flex-col"></div>
+
+      <!-- Revision Summary Footer -->
+      <div class="p-3 border-t text-xs flex items-center justify-between" style="border-color: var(--border-color);">
+        <span class="text-mut">Mastered Pages</span>
+        <span id="masteredCountBadge" class="font-semibold accent-soft-bg px-2 py-0.5 rounded-full">0 / 604</span>
+      </div>
+    </aside>
+
+    <!-- Backdrop for Mobile Sidebar -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-black/40 z-40 hidden md:hidden"></div>
+
+    <!-- Floating Exit Focus Mode Button -->
+    <button id="exitFocusModeBtn" type="button" title="Show Menus & Player (Esc)"
+      class="hidden fixed top-3 right-3 z-50 px-3 py-1.5 rounded-full surface-card border shadow-lg text-xs font-semibold flex items-center gap-1.5 opacity-85 hover:opacity-100"
+      style="border-color: var(--border-color);">
+      <svg class="w-3.5 h-3.5 accent-text" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25" />
+      </svg>
+      <span>Show Menus</span>
+    </button>
+
+    <!-- Main Reading Canvas -->
+    <main class="flex-1 min-w-0 px-2 sm:px-6 py-2 sm:py-5 flex flex-col items-center">
+
+      <!-- Quran.com-Style Hero Section -->
+      <section id="heroSection" class="w-full max-w-4xl mb-4 rounded-2xl surface-card border px-4 py-5 sm:px-6 sm:py-6 text-center shadow-sm">
+        <div class="arabic-text text-3xl sm:text-4xl font-bold mb-1.5" style="color: var(--gold); line-height: 1.4;">الْقُرْآنُ الْكَرِيمُ</div>
+        <p class="text-xs text-mut mb-3.5">Search by Arabic text, English translation, or transliteration</p>
+
+        <div class="relative max-w-xl mx-auto">
+          <div class="flex items-center rounded-full muted-bg border px-3 py-1.5 gap-2" style="border-color: var(--border-color);">
+            <svg class="w-4 h-4 text-mut shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+            <input id="heroSearchInput" type="search" aria-label="Search Quran by surah, verse, translation, or Arabic text" placeholder="Search e.g. Al-Kursi, mercy, Ar-Rahman, قُلْ هُوَ اللَّهُ..."
+              class="flex-1 min-w-0 bg-transparent text-xs sm:text-sm focus:outline-none"
+              style="color: var(--text-primary);" />
+            <button id="heroVoiceBtn" type="button" title="Voice Search"
+              class="p-1.5 rounded-full hover:opacity-80 text-sec shrink-0" aria-label="Voice Search">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+              </svg>
+            </button>
+            <button id="heroSearchBtn" type="button" class="px-3 py-1 rounded-full accent-bg text-xs font-semibold shrink-0">
+              Search
+            </button>
+          </div>
+          <div id="heroSearchResults" class="hidden mt-2 text-left rounded-2xl surface-card border shadow-xl max-h-72 overflow-y-auto p-2 space-y-1"></div>
+        </div>
+
+        <div class="flex items-center justify-center gap-2.5 mt-3.5 flex-wrap">
+          <button id="heroSurahListBtn" type="button"
+            class="px-4 py-1.5 rounded-full surface-card border text-xs font-semibold hover:opacity-85 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 accent-text" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+            </svg>
+            <span>Surah List</span>
+          </button>
+          <button id="heroPopularBtn" type="button"
+            class="px-4 py-1.5 rounded-full accent-soft-bg text-xs font-semibold hover:opacity-85 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+            </svg>
+            <span>Popular</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Context Bar (Current Location + Quick Actions) -->
+      <div class="w-full max-w-5xl mb-4">
+        <div class="surface-card border rounded-2xl px-4 py-3 sm:px-5 sm:py-4 shadow-sm">
+          <div class="flex flex-col items-center gap-3">
+            <!-- Location -->
+            <div class="flex items-center justify-center gap-2 flex-wrap text-center">
+              <span id="locSurahBadge" class="text-base sm:text-lg font-bold tracking-tight">1. Al-Fatihah</span>
+              <span class="text-mut text-xs">•</span>
+              <span id="locPageBadge" class="text-xs font-medium px-2.5 py-1 rounded-md muted-bg border" style="border-color: var(--border-color);">Page 1</span>
+              <span id="locJuzBadge" class="text-xs font-medium px-2.5 py-1 rounded-md muted-bg border" style="border-color: var(--border-color);">Juz 1</span>
+            </div>
+
+            <!-- Reading controls (centered) -->
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+              <div id="mushafScrollToggleWrap" class="flex items-center muted-bg p-1 rounded-xl border text-xs" style="border-color: var(--border-color);">
+                <button id="mushafSingleBtn" type="button" class="px-3 py-1.5 rounded-lg font-semibold transition">Page by Page</button>
+                <button id="mushafContBtn" type="button" class="px-3 py-1.5 rounded-lg font-semibold transition">Continuous</button>
+              </div>
+
+              <div id="mushafZoomWrap" class="flex items-center muted-bg p-1 rounded-xl border text-xs" style="border-color: var(--border-color);">
+                <button id="mushafZoomOutBtn" type="button" title="Zoom Out" aria-label="Zoom out" class="w-8 h-8 rounded-lg font-bold hover:opacity-80 flex items-center justify-center text-sec">−</button>
+                <button id="mushafZoomResetBtn" type="button" title="Reset to 100% Mushaf Layout" class="px-2.5 h-8 rounded-lg font-semibold accent-bg shadow-sm min-w-[52px]">100%</button>
+                <button id="mushafZoomInBtn" type="button" title="Zoom In" aria-label="Zoom in" class="w-8 h-8 rounded-lg font-bold hover:opacity-80 flex items-center justify-center text-sec">+</button>
+              </div>
+            </div>
+
+            <!-- Primary navigation above Mushaf (centered) -->
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 pt-1">
+              <button id="nextUnitBtn" type="button" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl surface-card border text-xs sm:text-sm font-semibold hover:opacity-80 min-w-[96px]" style="border-color: var(--border-color);">
+                <span aria-hidden="true">←</span><span>Next</span>
+              </button>
+
+              <button id="playCurrentContextBtn" type="button"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl accent-bg text-xs sm:text-sm font-semibold shadow-sm hover:opacity-95 transition">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                <span id="playContextLabel">Play From Page 1</span>
+              </button>
+
+              <button id="prevUnitBtn" type="button" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl surface-card border text-xs sm:text-sm font-semibold hover:opacity-80 min-w-[96px]" style="border-color: var(--border-color);">
+                <span>Previous</span><span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Memorize / Revise Helper Toolbar (Visible in Memorize & Revise modes) -->
+      <div id="studyToolbar" class="hidden w-full max-w-4xl surface-card border rounded-xl p-3 mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-semibold uppercase tracking-wider accent-text" id="studyModeTitle">Memorize Mode</span>
+          <div class="flex items-center muted-bg p-0.5 rounded-lg text-xs" role="group" aria-label="Arabic visibility">
+            <button type="button" data-mask="none" class="mask-btn px-2.5 py-1 rounded-md font-medium">Visible</button>
+            <button type="button" data-mask="blur" class="mask-btn px-2.5 py-1 rounded-md font-medium">Blur Text</button>
+            <button type="button" data-mask="first" class="mask-btn px-2.5 py-1 rounded-md font-medium">First Word</button>
+          </div>
+          <button id="toggleTransHideBtn" type="button" class="px-2.5 py-1 rounded-lg border text-xs font-semibold text-sec" style="border-color: var(--border-color);" aria-pressed="false">Hide Translation</button>
+          <button id="revealAllBtn" type="button" class="px-2.5 py-1 rounded-lg muted-bg text-xs font-semibold text-sec">Reveal All</button>
+          <button id="hideAllBtn" type="button" class="px-2.5 py-1 rounded-lg muted-bg text-xs font-semibold text-sec">Hide All</button>
+          <span class="text-[11px] text-mut hidden sm:inline">(Tap a verse or Reveal to test recall)</span>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs text-mut">Page status:</span>
+          <button type="button" data-status="review" class="status-btn px-2 py-1 rounded-md text-xs font-medium border" style="border-color: var(--border-color);">Needs Review</button>
+          <button type="button" data-status="learning" class="status-btn px-2 py-1 rounded-md text-xs font-medium border" style="border-color: var(--border-color);">Learning</button>
+          <button type="button" data-status="mastered" class="status-btn px-2 py-1 rounded-md text-xs font-medium border" style="border-color: var(--border-color);">Mastered</button>
+          <span id="pageLastReviewed" class="text-[11px] text-mut"></span>
+        </div>
+      </div>
+
+      <!-- Resume Banner -->
+      <div id="resumeBanner" class="hidden w-full max-w-4xl mb-4 px-3.5 py-2.5 rounded-xl surface-card border flex flex-wrap items-center justify-between gap-2 text-xs" style="border-color: var(--border-color);">
+        <div class="flex items-center gap-2 min-w-0">
+          <svg class="w-4 h-4 accent-text shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+          </svg>
+          <span id="resumeBannerText" class="text-sec truncate">Resume where you left off</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="resumeGoBtn" type="button" class="px-3 py-1.5 rounded-lg accent-bg font-semibold">Resume</button>
+          <button id="resumeDismissBtn" type="button" class="px-2.5 py-1.5 rounded-lg muted-bg font-medium text-sec">Dismiss</button>
+        </div>
+      </div>
+
+      <!-- Active Repeat Banner (when a repeat range/juz/page/surah is active) -->
+      <div id="repeatBanner" class="hidden w-full max-w-4xl mb-4 px-3.5 py-2 rounded-xl accent-soft-bg flex flex-wrap items-center justify-between gap-2 text-xs font-medium">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span id="repeatBannerText">Repeating Surah 1 · Loop 1 / ∞</span>
+        </div>
+        <button id="editRepeatBannerBtn" type="button" class="underline font-semibold">Configure</button>
+      </div>
+
+      <!-- Loading / Error Banner -->
+      <div id="statusNotice" role="status" aria-live="polite" class="hidden w-full max-w-4xl mb-4 p-3 rounded-xl surface-card border text-xs text-sec flex items-center justify-between">
+        <span id="statusNoticeText">Loading verses...</span>
+        <button id="retryLoadBtn" type="button" class="hidden px-2.5 py-1 rounded-lg accent-bg font-semibold">Retry</button>
+      </div>
+
+      <!-- Word Morphology & Audio Inspector Bar (shown when a word is clicked in WBW mode) -->
+      <div id="wordInspector" class="hidden w-full max-w-4xl mb-4 surface-card border rounded-2xl p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="replayWordBtn" type="button" title="Replay word audio"
+            class="w-9 h-9 rounded-xl accent-bg flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="inspArabic" class="arabic-text text-xl font-bold" style="line-height: 1.4;"></span>
+              <span id="inspTranslit" class="text-xs font-semibold accent-text"></span>
+              <span id="inspLoc" class="text-[11px] px-2 py-0.5 rounded-md muted-bg text-mut"></span>
+            </div>
+            <div id="inspMeaning" class="text-xs text-sec mt-0.5"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div id="inspMorph" class="text-[11px] px-2.5 py-1 rounded-lg accent-soft-bg font-medium"></div>
+          <button id="closeWordInspectorBtn" type="button" class="p-1 rounded-lg muted-bg text-xs">✕</button>
+        </div>
+      </div>
+
+      <!-- Reading Container -->
+      <div id="readingContainer" class="w-full max-w-[96vw]" aria-label="Quran reading content" tabindex="-1"></div>
+
+      <!-- Toast Notification -->
+      <div id="toastNotice" role="status" aria-live="polite" aria-atomic="true" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full accent-bg text-xs font-semibold shadow-lg transition"></div>
+
+      <!-- Bottom Pagination (Ayah mode / non-Mushaf) -->
+      <div id="bottomPaginationBar" class="w-full max-w-[96vw] mt-3 text-center">
+        <div id="bottomPageLabel" class="text-xs sm:text-sm text-mut font-medium mb-3 hidden"></div>
+        <div class="border-t mb-3" style="border-color: var(--border-color);"></div>
+        <div class="flex items-center justify-center gap-2 sm:gap-3">
+          <button id="nextUnitBottomBtn" type="button" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl surface-card border text-xs sm:text-sm font-semibold hover:opacity-80 min-w-[96px]" style="border-color: var(--border-color);">
+            <span aria-hidden="true">←</span><span>Next</span>
+          </button>
+          <button id="prevUnitBottomBtn" type="button" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl surface-card border text-xs sm:text-sm font-semibold hover:opacity-80 min-w-[96px]" style="border-color: var(--border-color);">
+            <span>Previous</span><span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Persistent Quran.com-Style Audio Player (Shown when audio is active) -->
+  <footer id="audioPlayerFooter" class="hidden fixed bottom-0 left-0 right-0 z-40 surface-card border-t shadow-lg">
+    <!-- Mini Bar (when minimized) -->
+    <div class="player-mini-only max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-3">
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="miniPlayPauseBtn" type="button" class="w-8 h-8 rounded-full accent-bg flex items-center justify-center shrink-0" aria-label="Play/Pause">
+          <svg id="miniPlayIcon" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="miniPauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        </button>
+      </div>
+      <div class="flex-1 min-w-0 flex items-center justify-center gap-1.5 text-xs text-center">
+        <span class="truncate font-bold" id="miniPlayerTitle">Al-Fatihah · Ayah 1</span>
+        <span class="text-mut shrink-0">|</span>
+        <span class="truncate text-[11px] text-mut" id="miniPlayerReciter">Abdulrahman Al-Majed</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="expandPlayerBtn" type="button" title="Expand Player" aria-label="Expand player" class="p-2 rounded-lg muted-bg text-sec hover:opacity-80 flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+          </svg>
+        </button>
+        <button id="miniStopBtn" type="button" title="Stop & Close Player" aria-label="Stop and close player" class="p-1.5 rounded-lg muted-bg">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Scrubbable Progress Bar -->
+    <div class="player-full-only w-full px-3 sm:px-6 pt-2">
+      <div class="max-w-7xl mx-auto flex items-center gap-2 text-[11px] text-mut">
+        <span id="audioCurrentTime" class="w-10 text-right tabular-nums">0:00</span>
+        <input id="audioSeekBar" type="range" min="0" max="100" value="0" step="0.1"
+          class="flex-1 h-1.5 rounded-lg cursor-pointer" aria-label="Audio progress" />
+        <span id="audioDuration" class="w-10 tabular-nums">0:00</span>
+        <button id="minimizePlayerBtn" type="button" title="Minimize Player" aria-label="Minimize player"
+          class="p-1.5 rounded-md muted-bg text-sec hover:opacity-80 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="player-full-only max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-col items-center justify-center gap-1.5 text-center">
+      <!-- Track & Reciter Info (Same line with separator, centered on web & mobile) -->
+      <div class="flex items-center justify-center gap-1.5 min-w-0 max-w-full text-xs">
+        <span id="playerTrackTitle" class="font-bold truncate">Al-Fatihah · Ayah 1</span>
+        <span class="text-mut shrink-0">|</span>
+        <span id="playerReciterName" class="text-[11px] text-mut truncate">Abdulrahman Al-Majed</span>
+      </div>
+
+      <!-- Playback Controls + Repeat + Speed (Centered in middle on web & mobile) -->
+      <div class="flex items-center justify-center gap-1 sm:gap-1.5 relative w-full flex-wrap">
+        <!-- Repeat Toggle (grouped with player options on the left) -->
+        <button id="repeatToggleBtn" type="button" title="Audio Repeat Options"
+          class="px-2 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 muted-bg border mr-0.5" style="border-color: var(--border-color);">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span id="repeatModeShort" class="hidden"></span>
+        </button>
+
+        <!-- Back 1 Ayah -->
+        <button id="prevAyahBtn" type="button" title="Back 1 Ayah"
+          class="p-1.5 sm:p-2 rounded-lg hover:opacity-75 muted-bg text-xs font-semibold flex items-center">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        </button>
+
+        <!-- -10s -->
+        <button id="rewind10Btn" type="button" title="Back 10 seconds"
+          class="px-2 py-1.5 rounded-lg hover:opacity-75 muted-bg text-[11px] font-bold">
+          -10s
+        </button>
+
+        <!-- Play / Pause -->
+        <button id="playPauseBtn" type="button" title="Play / Pause"
+          class="w-10 h-10 rounded-full accent-bg flex items-center justify-center shadow-sm">
+          <svg id="playIcon" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="pauseIcon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        </button>
+
+        <!-- Stop -->
+        <button id="stopAudioBtn" type="button" title="Stop"
+          class="p-1.5 sm:p-2 rounded-lg hover:opacity-75 muted-bg">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
+        </button>
+
+        <!-- +10s -->
+        <button id="forward10Btn" type="button" title="Forward 10 seconds"
+          class="px-2 py-1.5 rounded-lg hover:opacity-75 muted-bg text-[11px] font-bold">
+          +10s
+        </button>
+
+        <!-- Forward 1 Ayah -->
+        <button id="nextAyahBtn" type="button" title="Forward 1 Ayah"
+          class="p-1.5 sm:p-2 rounded-lg hover:opacity-75 muted-bg text-xs font-semibold flex items-center">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
+
+        <!-- Speed Selector (Right beside player controls) -->
+        <div class="relative ml-1">
+          <button id="speedBtn" type="button" title="Playback Speed"
+            class="px-2.5 py-1.5 rounded-lg muted-bg text-xs font-bold border" style="border-color: var(--border-color);">
+            1x
+          </button>
+          <div id="speedMenu" class="hidden absolute bottom-11 right-0 w-40 surface-card border rounded-xl shadow-xl py-1 z-50">
+            <div class="px-3 py-1 text-[10px] font-semibold uppercase text-mut border-b text-center" style="border-color: var(--border-color);">Speed</div>
+            <button type="button" data-speed="0.25" class="speed-opt w-full text-center px-3 py-1.5 text-xs hover:opacity-75">0.25x</button>
+            <button type="button" data-speed="0.5" class="speed-opt w-full text-center px-3 py-1.5 text-xs hover:opacity-75">0.5x</button>
+            <button type="button" data-speed="0.75" class="speed-opt w-full text-center px-3 py-1.5 text-xs hover:opacity-75">0.75x</button>
+            <button type="button" data-speed="1" class="speed-opt w-full text-center px-3 py-1.5 text-xs font-bold accent-text hover:opacity-75">Normal (1x)</button>
+            <button type="button" data-speed="1.15" class="speed-opt w-full text-center px-3 py-1.5 text-xs hover:opacity-75">1.15x</button>
+            <button type="button" data-speed="1.25" class="speed-opt w-full text-center px-3 py-1.5 text-xs hover:opacity-75">1.25x</button>
+            <button type="button" data-speed="1.5" class="speed-opt w-full text-center px-3 py-1.5 text-xs hover:opacity-75">1.5x</button>
+            <button type="button" data-speed="1.75" class="speed-opt w-full text-center px-3 py-1.5 text-xs hover:opacity-75">1.75x</button>
+            <button type="button" data-speed="2" class="speed-opt w-full text-center px-3 py-1.5 text-xs hover:opacity-75">2x</button>
+            <div class="border-t my-1" style="border-color: var(--border-color);"></div>
+            <div class="px-2 py-1 flex flex-col gap-1">
+              <button id="speedFasterBtn" type="button" class="w-full px-2 py-1 rounded-lg muted-bg text-[11px] font-semibold hover:opacity-80">Faster +0.1</button>
+              <button id="speedSlowerBtn" type="button" class="w-full px-2 py-1 rounded-lg muted-bg text-[11px] font-semibold hover:opacity-80">Slower -0.1</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+    </div>
+  </footer>
+
+  <!-- Unified Audio & Reader Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="surface-card border rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border-color);">
+        <div class="flex items-center gap-2 muted-bg p-1 rounded-xl">
+          <button type="button" data-settingstab="audio" class="settings-tab px-4 py-1.5 rounded-lg text-xs font-bold transition">Audio</button>
+          <button type="button" data-settingstab="reader" class="settings-tab px-4 py-1.5 rounded-lg text-xs font-bold transition">Display</button>
+        </div>
+        <button id="closeSettingsBtn" type="button" class="p-1.5 rounded-lg muted-bg">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- AUDIO TAB -->
+      <div id="settingsAudioTab" class="space-y-4">
+        <!-- Reciter (Searchable Auto-Suggest) -->
+        <div class="space-y-1.5 relative">
+          <label for="reciterSearchInput" class="block text-xs font-semibold text-sec">Reciter</label>
+          <input id="reciterSearchInput" type="text" autocomplete="off" placeholder="Type reciter name to search..."
+            class="w-full px-3 py-2 rounded-xl muted-bg border text-sm focus:outline-none"
+            style="border-color: var(--border-color); color: var(--text-primary);" />
+          <div id="reciterSuggestList" class="hidden absolute left-0 right-0 top-full mt-1 max-h-52 overflow-y-auto surface-card border rounded-xl shadow-xl z-50 p-1 space-y-0.5"></div>
+          <p id="reciterTimingHint" class="text-[11px] text-mut"></p>
+        </div>
+
+        <!-- Repeat Scope -->
+        <div class="space-y-1.5">
+          <span class="block text-xs font-semibold text-sec">Repeat Scope</span>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-scope="juz" class="scope-btn py-2 px-3 rounded-xl border text-xs font-semibold">Full Juz Repeat</button>
+            <button type="button" data-scope="surah" class="scope-btn py-2 px-3 rounded-xl border text-xs font-semibold">Full Surah Repeat</button>
+            <button type="button" data-scope="pages" class="scope-btn py-2 px-3 rounded-xl border text-xs font-semibold">Page(s) Repeat</button>
+            <button type="button" data-scope="ayahs" class="scope-btn py-2 px-3 rounded-xl border text-xs font-semibold">Ayah Range Repeat</button>
+          </div>
+        </div>
+
+        <!-- Dynamic Scope Inputs -->
+        <div id="scopeInputsWrap" class="p-3 rounded-xl muted-bg space-y-3 text-xs"></div>
+
+        <!-- Repeat Loops: Play set of ayaat + Play each ayah working together -->
+        <div class="space-y-3">
+          <span class="block text-xs font-semibold text-sec">Repeat Loops</span>
+
+          <!-- 1) Play set of ayaat (Full Juz/Surah/Page/Range loops) -->
+          <div class="p-3 rounded-xl muted-bg space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold">Play set of ayaat</span>
+              <span class="text-[11px] text-mut">Whole selection repeats</span>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" data-setloops="0" class="set-loop-btn flex-1 py-1 rounded-lg border text-xs font-semibold">∞</button>
+              <button type="button" data-setloops="1" class="set-loop-btn flex-1 py-1 rounded-lg border text-xs font-semibold">1x</button>
+              <button type="button" data-setloops="3" class="set-loop-btn flex-1 py-1 rounded-lg border text-xs font-semibold">3x</button>
+              <button type="button" data-setloops="5" class="set-loop-btn flex-1 py-1 rounded-lg border text-xs font-semibold">5x</button>
+              <button type="button" data-setloops="10" class="set-loop-btn flex-1 py-1 rounded-lg border text-xs font-semibold">10x</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="manualSetLoopsInput" class="text-[11px] text-mut shrink-0">Custom:</label>
+              <input id="manualSetLoopsInput" type="number" min="1" max="999" placeholder="e.g. 2, 7, 15"
+                class="w-full px-2.5 py-1 rounded-lg surface-card border text-xs" style="border-color: var(--border-color); color: var(--text-primary);" />
+            </div>
+          </div>
+
+          <!-- 2) Play each ayah (Per-ayah loops inside the set) -->
+          <div class="p-3 rounded-xl muted-bg space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold">Play each ayah</span>
+              <span class="text-[11px] text-mut">Each ayah repeats before next</span>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" data-ayahloops="1" class="ayah-loop-btn flex-1 py-1 rounded-lg border text-xs font-semibold">1x</button>
+              <button type="button" data-ayahloops="3" class="ayah-loop-btn flex-1 py-1 rounded-lg border text-xs font-semibold">3x</button>
+              <button type="button" data-ayahloops="5" class="ayah-loop-btn flex-1 py-1 rounded-lg border text-xs font-semibold">5x</button>
+              <button type="button" data-ayahloops="10" class="ayah-loop-btn flex-1 py-1 rounded-lg border text-xs font-semibold">10x</button>
+              <button type="button" data-ayahloops="0" class="ayah-loop-btn flex-1 py-1 rounded-lg border text-xs font-semibold">∞</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="manualAyahLoopsInput" class="text-[11px] text-mut shrink-0">Custom:</label>
+              <input id="manualAyahLoopsInput" type="number" min="1" max="999" placeholder="e.g. 2, 7, 15"
+                class="w-full px-2.5 py-1 rounded-lg surface-card border text-xs" style="border-color: var(--border-color); color: var(--text-primary);" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-2 border-t" style="border-color: var(--border-color);">
+          <button id="modalRepeatOnOffBtn" type="button" class="flex-1 py-2.5 rounded-xl border text-xs font-semibold" style="border-color: var(--border-color);">
+            Repeat: Off
+          </button>
+          <button id="applyRepeatPlayBtn" type="button" class="flex-1 py-2.5 rounded-xl accent-bg text-xs font-semibold">
+            Apply & Play
+          </button>
+        </div>
+      </div>
+
+      <!-- READER TAB -->
+      <div id="settingsReaderTab" class="hidden space-y-4">
+        <!-- English Translation -->
+        <div class="space-y-1.5">
+          <label for="translationSelect" class="block text-xs font-semibold text-sec">English Translation</label>
+          <select id="translationSelect" class="w-full px-3 py-2 rounded-xl muted-bg border text-sm" style="border-color: var(--border-color); color: var(--text-primary);">
+            <option value="131">Dr. Mustafa Khattab (The Clear Quran)</option>
+            <option value="84">Mufti Taqi Usmani</option>
+            <option value="20">Sahih International</option>
+            <option value="85">M.A.S. Abdel Haleem</option>
+          </select>
+        </div>
+
+        <!-- Theme -->
+        <div class="space-y-1.5">
+          <span class="block text-xs font-semibold text-sec">Theme</span>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-theme-opt="light" class="theme-opt-btn py-2 rounded-xl border text-xs font-semibold bg-white text-gray-800">Light</button>
+            <button type="button" data-theme-opt="sepia" class="theme-opt-btn py-2 rounded-xl border text-xs font-semibold bg-[#f4ecd8] text-[#2f261d]">Sepia</button>
+            <button type="button" data-theme-opt="dark" class="theme-opt-btn py-2 rounded-xl border text-xs font-semibold bg-[#1f2125] text-gray-100">Dark</button>
+          </div>
+        </div>
+
+        <!-- Arabic Font Size (1-10) -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold text-sec">
+            <span>Arabic Font Size (1–10)</span>
+            <span id="fontSizeVal">7</span>
+          </div>
+          <input id="fontSizeRange" type="range" min="1" max="10" step="1" value="7" class="w-full" />
+        </div>
+
+        <!-- English Translation Font Size (1-10) -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold text-sec">
+            <span>English Translation Font Size (1–10)</span>
+            <span id="transFontSizeVal">5</span>
+          </div>
+          <input id="transFontSizeRange" type="range" min="1" max="10" step="1" value="5" class="w-full" />
+        </div>
+
+        <!-- Word-by-Word Translation & Morphology -->
+        <div class="flex items-center justify-between pt-1">
+          <div>
+            <div class="text-xs font-semibold text-sec">Word-by-Word & Morphology</div>
+            <div class="text-[11px] text-mut">Show word meanings, grammar & click-to-play</div>
+          </div>
+          <input id="wbwSettingsCheckbox" type="checkbox" class="w-4 h-4 accent-teal-600 cursor-pointer" />
+        </div>
+
+        <!-- Save / Apply & Cancel -->
+        <div class="flex gap-2 pt-3 border-t" style="border-color: var(--border-color);">
+          <button id="cancelSettingsBtn" type="button" class="flex-1 py-2.5 rounded-xl border text-xs font-semibold hover:opacity-80" style="border-color: var(--border-color);">
+            Cancel
+          </button>
+          <button id="saveSettingsBtn" type="button" class="flex-1 py-2.5 rounded-xl accent-bg text-xs font-semibold">
+            Save & Apply
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Word Morphology Modal (quranwbw.com style) -->
+  <div id="morphologyModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="surface-card border rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border-color);">
+        <div class="flex items-center gap-2">
+          <h2 class="text-base font-bold">Word Morphology</h2>
+          <span id="morphWordLocBadge" class="text-xs px-2 py-0.5 rounded-full accent-soft-bg font-semibold">1:1:1</span>
+        </div>
+        <button id="closeMorphModalBtn" type="button" class="p-1.5 rounded-lg muted-bg">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-4 rounded-2xl muted-bg text-center space-y-2">
+        <div id="morphArabicBig" class="arabic-text text-4xl font-bold" style="line-height: 1.6;"></div>
+        <div id="morphTranslitBig" class="text-sm font-semibold accent-text"></div>
+        <div id="morphMeaningBig" class="text-sm text-sec"></div>
+        <button id="morphPlayAudioBtn" type="button" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full accent-bg text-xs font-semibold">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          Play Word
+        </button>
+      </div>
+
+      <div id="morphSummaryBox" class="p-3 rounded-xl border text-xs leading-relaxed text-sec" style="border-color: var(--border-color);"></div>
+
+      <div class="space-y-2 text-xs">
+        <div class="grid grid-cols-3 gap-2 p-2.5 rounded-xl border" style="border-color: var(--border-color);">
+          <span class="text-mut font-semibold">Root Letters</span>
+          <span id="morphRootVal" class="col-span-2 font-bold arabic-text text-base text-right" style="line-height: 1.3;">—</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 p-2.5 rounded-xl border" style="border-color: var(--border-color);">
+          <span class="text-mut font-semibold">Lemma</span>
+          <span id="morphLemmaVal" class="col-span-2 font-bold arabic-text text-base text-right" style="line-height: 1.3;">—</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 p-2.5 rounded-xl border" style="border-color: var(--border-color);">
+          <span class="text-mut font-semibold">Part of Speech</span>
+          <span id="morphPosVal" class="col-span-2 font-semibold text-sec">—</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 p-2.5 rounded-xl border" style="border-color: var(--border-color);">
+          <span class="text-mut font-semibold">Segments</span>
+          <div id="morphSegmentsVal" class="col-span-2 text-sec space-y-1.5">—</div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 p-2.5 rounded-xl border" style="border-color: var(--border-color);">
+          <span class="text-mut font-semibold">Grammar</span>
+          <span id="morphGrammarVal" class="col-span-2 text-sec">—</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Tafseer Modal (Ibn Kathir, Jalalain, Ma'arif al-Qur'an) -->
+  <div id="tafseerModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="surface-card border rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between border-b pb-3 shrink-0" style="border-color: var(--border-color);">
+        <div>
+          <h2 class="text-base font-bold">Tafseer · <span id="tafseerVerseKey" class="accent-text">1:1</span></h2>
+          <p class="text-[11px] text-mut">Ibn Kathir, Al-Jalalain & Ma'arif al-Qur'an</p>
+        </div>
+        <button id="closeTafseerModalBtn" type="button" class="p-1.5 rounded-lg muted-bg">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex gap-1.5 muted-bg p-1 rounded-xl shrink-0">
+        <button type="button" data-tafsir="169" class="tafsir-tab flex-1 py-1.5 rounded-lg text-xs font-semibold">Ibn Kathir</button>
+        <button type="button" data-tafsir="74" class="tafsir-tab flex-1 py-1.5 rounded-lg text-xs font-semibold">Al-Jalalain</button>
+        <button type="button" data-tafsir="168" class="tafsir-tab flex-1 py-1.5 rounded-lg text-xs font-semibold">Ma'arif al-Qur'an</button>
+      </div>
+
+      <div id="tafseerBody" class="flex-1 overflow-y-auto text-sm leading-relaxed text-sec space-y-2 pr-1">
+        Loading tafseer...
+      </div>
+    </div>
+  </div>
+
+  <!-- Popular Surahs & Ayaat Modal -->
+  <div id="popularModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card border rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border-color);">
+        <h2 class="text-base font-bold">Popular Surahs & Ayaat</h2>
+        <button id="closePopularModalBtn" type="button" class="p-1.5 rounded-lg muted-bg">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="popularList" class="space-y-2 max-h-[65vh] overflow-y-auto">
+        <button type="button" data-pop-surah="2" data-pop-ayah="255" data-pop-page="42"
+          class="popular-item w-full text-left px-3.5 py-2.5 rounded-xl muted-bg border hover:opacity-85 flex items-center justify-between" style="border-color: var(--border-color);">
+          <div>
+            <div class="text-xs font-bold">Ayatul Kursi</div>
+            <div class="text-[11px] text-mut">Al-Baqarah · 2:255</div>
+          </div>
+          <span class="text-[11px] accent-text font-semibold">Page 42</span>
+        </button>
+        <button type="button" data-pop-surah="2" data-pop-ayah="285" data-pop-page="49"
+          class="popular-item w-full text-left px-3.5 py-2.5 rounded-xl muted-bg border hover:opacity-85 flex items-center justify-between" style="border-color: var(--border-color);">
+          <div>
+            <div class="text-xs font-bold">Last 2 Ayaat of Surah Al-Baqarah</div>
+            <div class="text-[11px] text-mut">Al-Baqarah · 2:285–286</div>
+          </div>
+          <span class="text-[11px] accent-text font-semibold">Page 49</span>
+        </button>
+        <button type="button" data-pop-surah="18" data-pop-ayah="1" data-pop-page="293"
+          class="popular-item w-full text-left px-3.5 py-2.5 rounded-xl muted-bg border hover:opacity-85 flex items-center justify-between" style="border-color: var(--border-color);">
+          <div>
+            <div class="text-xs font-bold">Surah Al-Kahf</div>
+            <div class="text-[11px] text-mut">Chapter 18 · 110 Ayaat</div>
+          </div>
+          <span class="text-[11px] accent-text font-semibold">Page 293</span>
+        </button>
+        <button type="button" data-pop-surah="36" data-pop-ayah="1" data-pop-page="440"
+          class="popular-item w-full text-left px-3.5 py-2.5 rounded-xl muted-bg border hover:opacity-85 flex items-center justify-between" style="border-color: var(--border-color);">
+          <div>
+            <div class="text-xs font-bold">Surah Ya-Sin</div>
+            <div class="text-[11px] text-mut">Chapter 36 · 83 Ayaat</div>
+          </div>
+          <span class="text-[11px] accent-text font-semibold">Page 440</span>
+        </button>
+        <button type="button" data-pop-surah="55" data-pop-ayah="1" data-pop-page="531"
+          class="popular-item w-full text-left px-3.5 py-2.5 rounded-xl muted-bg border hover:opacity-85 flex items-center justify-between" style="border-color: var(--border-color);">
+          <div>
+            <div class="text-xs font-bold">Surah Ar-Rahman</div>
+            <div class="text-[11px] text-mut">Chapter 55 · 78 Ayaat</div>
+          </div>
+          <span class="text-[11px] accent-text font-semibold">Page 531</span>
+        </button>
+        <button type="button" data-pop-surah="67" data-pop-ayah="1" data-pop-page="562"
+          class="popular-item w-full text-left px-3.5 py-2.5 rounded-xl muted-bg border hover:opacity-85 flex items-center justify-between" style="border-color: var(--border-color);">
+          <div>
+            <div class="text-xs font-bold">Surah Al-Mulk</div>
+            <div class="text-[11px] text-mut">Chapter 67 · 30 Ayaat</div>
+          </div>
+          <span class="text-[11px] accent-text font-semibold">Page 562</span>
+        </button>
+        <button type="button" data-pop-surah="32" data-pop-ayah="1" data-pop-page="415"
+          class="popular-item w-full text-left px-3.5 py-2.5 rounded-xl muted-bg border hover:opacity-85 flex items-center justify-between" style="border-color: var(--border-color);">
+          <div>
+            <div class="text-xs font-bold">Surah As-Sajdah</div>
+            <div class="text-[11px] text-mut">Chapter 32 · 30 Ayaat</div>
+          </div>
+          <span class="text-[11px] accent-text font-semibold">Page 415</span>
+        </button>
+        <button type="button" data-pop-surah="56" data-pop-ayah="1" data-pop-page="534"
+          class="popular-item w-full text-left px-3.5 py-2.5 rounded-xl muted-bg border hover:opacity-85 flex items-center justify-between" style="border-color: var(--border-color);">
+          <div>
+            <div class="text-xs font-bold">Surah Al-Waqi'ah</div>
+            <div class="text-[11px] text-mut">Chapter 56 · 96 Ayaat</div>
+          </div>
+          <span class="text-[11px] accent-text font-semibold">Page 534</span>
+        </button>
+        <button type="button" data-pop-surah="23" data-pop-ayah="115" data-pop-page="349"
+          class="popular-item w-full text-left px-3.5 py-2.5 rounded-xl muted-bg border hover:opacity-85 flex items-center justify-between" style="border-color: var(--border-color);">
+          <div>
+            <div class="text-xs font-bold">Last 4 Ayaat of Surah Al-Mu'minun</div>
+            <div class="text-[11px] text-mut">Al-Mu'minun · 23:115–118</div>
+          </div>
+          <span class="text-[11px] accent-text font-semibold">Page 349</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Copy Options Modal (Ayah by Ayah) -->
+  <div id="copyOptionsModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card border rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border-color);">
+        <h2 class="text-base font-bold">Copy Ayah <span id="copyModalVerseKey" class="accent-text">1:1</span></h2>
+        <button id="closeCopyModalBtn" type="button" class="p-1.5 rounded-lg muted-bg">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-2.5 text-xs font-medium">
+        <label class="flex items-center gap-2.5 cursor-pointer">
+          <input id="copyOptArabic" type="checkbox" checked class="w-4 h-4 rounded accent-teal-600" />
+          <span>Arabic</span>
+        </label>
+        <label class="flex items-center gap-2.5 cursor-pointer">
+          <input id="copyOptTranslation" type="checkbox" checked class="w-4 h-4 rounded accent-teal-600" />
+          <span>Translation</span>
+        </label>
+        <label class="flex items-center gap-2.5 cursor-pointer">
+          <input id="copyOptTranslator" type="checkbox" checked class="w-4 h-4 rounded accent-teal-600" />
+          <span>Translator's Name</span>
+        </label>
+        <label class="flex items-center gap-2.5 cursor-pointer">
+          <input id="copyOptReference" type="checkbox" checked class="w-4 h-4 rounded accent-teal-600" />
+          <span>Ayah Reference</span>
+        </label>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t" style="border-color: var(--border-color);">
+        <button id="cancelCopyModalBtn" type="button" class="px-3.5 py-2 rounded-xl muted-bg text-xs font-semibold">Cancel</button>
+        <button id="confirmCopyModalBtn" type="button" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold">Copy Selected</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Surah Info Modal (Quran.com /info style) -->
+  <div id="surahInfoModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card border rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between border-b pb-3 shrink-0" style="border-color: var(--border-color);">
+        <div>
+          <h2 id="surahInfoTitle" class="text-base font-bold">Surah Info</h2>
+          <p id="surahInfoMeta" class="text-[11px] text-mut mt-0.5"></p>
+        </div>
+        <button id="closeSurahInfoBtn" type="button" class="p-1.5 rounded-lg muted-bg">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="surahInfoBody" class="flex-1 overflow-y-auto text-sm leading-relaxed text-sec space-y-3 pr-1">
+        Loading surah information...
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Mushaf Word Tooltip -->
+  <div id="mushafWordTip" class="hidden mushaf-word-floating-tip px-2.5 py-1 rounded-lg surface-card border shadow-lg text-xs font-medium" style="border-color: var(--border-color);"></div>
+
+  <audio id="quranAudio" preload="auto" aria-label="Quran audio player"></audio>
+
+  <script src="./js/app.js"></script>
+</body>
+</html>
